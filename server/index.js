@@ -9,10 +9,10 @@ app.use(express.static(path.join(__dirname, '../public')));
 
 // 🔑 替换这里
 const notion = new Client({
-  auth: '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'
+  auth: process.env.NOTION_API_KEY
 });
 
-const databaseId = '347ce33a7c0080a892ffd88f9db0c685';
+const databaseId = process.env.DATABASE_ID;
 
 // 获取数据接口
 app.get('/api/data', async (req, res) => {
@@ -46,6 +46,7 @@ app.get('/', (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
+
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log("Server running on port " + PORT);
 });
