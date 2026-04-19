@@ -12,22 +12,29 @@ export default async function handler(req, res) {
       database_id: databaseId
     });
 
+    if (!response.results.length) {
+      return res.status(200).json({ labels: [], values: [] });
+    }
+
     const page = response.results[0].properties;
 
     const labels = [];
     const values = [];
 
+    // 自动读取所有 number 类型字段（避免字段名写死）
     for (const key in page) {
-      if (page[key].type === "number") {
+      const prop = page[key];
+
+      if (prop.type === "number") {
         labels.push(key);
-        values.push(page[key].number || 0);
+        values.push(prop.number || 0);
       }
     }
 
     res.status(200).json({ labels, values });
 
   } catch (err) {
-    console.error(err);
+    console.error("API Error:", err);
     res.status(500).json({ error: err.message });
   }
 }
