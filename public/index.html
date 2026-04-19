@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>Notion 雷达图</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <h2 style="text-align:center;">能力雷达图</h2>
+  <canvas id="chart" style="max-width:500px;margin:auto;"></canvas>
+
+  <script>
+    let chart;
+
+    async function loadData() {
+      const res = await fetch('/api/data');
+      const data = await res.json();
+
+      if (!chart) {
+        chart = new Chart(document.getElementById('chart'), {
+          type: 'radar',
+          data: {
+            labels: data.labels,
+            datasets: [{
+              label: '评分',
+              data: data.values
+            }]
+          },
+          options: {
+            scales: {
+              r: {
+                min: 0,
+                max: 100
+              }
+            }
+          }
+        });
+      } else {
+        chart.data.datasets[0].data = data.values;
+        chart.update();
+      }
+    }
+
+    loadData();
+
+    // 每10秒自动刷新
+    setInterval(loadData, 10000);
+  </script>
+</body>
+</html>
