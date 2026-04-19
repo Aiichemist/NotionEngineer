@@ -1,21 +1,12 @@
-const express = require('express');
-const cors = require('cors');
-const { Client } = require('@notionhq/client');
-const path = require('path');
+import { Client } from "@notionhq/client";
 
-const app = express();
-app.use(cors());
-app.use(express.static(path.join(__dirname, '../public')));
-
-// 🔑 替换这里
 const notion = new Client({
   auth: process.env.NOTION_API_KEY
 });
 
 const databaseId = process.env.DATABASE_ID;
 
-// 获取数据接口
-app.get('/api/data', async (req, res) => {
+export default async function handler(req, res) {
   try {
     const response = await notion.databases.query({
       database_id: databaseId
@@ -23,30 +14,20 @@ app.get('/api/data', async (req, res) => {
 
     const page = response.results[0].properties;
 
-    res.json({
-      labels: ['学习能力', '编程能力', '沟通能力', '自律', '创造力'],
-      values: [
-        page['学习能力'].number || 0,
-        page['编程能力'].number || 0,
-        page['沟通能力'].number || 0,
-        page['自律'].number || 0,
-        page['创造力'].number || 0
-      ]
-    });
+    const labels = [];
+    const values = [];
+
+    for (const key in page) {
+      if (page[key].type === "number") {
+        labels.push(key);
+        values.push(page[key].number || 0);
+      }
+    }
+
+    res.status(200).json({ labels, values });
 
   } catch (err) {
-    console.error("❌ 真正错误：", err);   // 👈 加这一行
-    res.status(500).send(err.message);     // 👈 把错误返回给前端
+    console.error(err);
+    res.status(500).json({ error: err.message });
   }
-});
-
-// 前端页面
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/index.html'));
-});
-
-const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, () => {
-  console.log("Server running on port " + PORT);
-});
+}
